@@ -150,10 +150,11 @@ class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomSt
     }
 
     private suspend fun broadcast() {
-        var skipped = false
+        // 첫 제목은 교체가 아니므로 창이 비활성 상태여도 바로 보여준다.
+        var immediately = true
         while (true) {
-            if (!skipped) running.first { it }
-            skipped = false
+            if (!immediately) running.first { it }
+            immediately = false
 
             val next = nextBroadcast()
             if (next == null) {
@@ -169,7 +170,7 @@ class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomSt
                 }
                 launch {
                     skips.receive()
-                    skipped = true
+                    immediately = true
                     airing.cancel()
                 }
                 airing.join()

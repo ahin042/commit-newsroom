@@ -5,6 +5,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.IdeFrame
+import com.intellij.testFramework.PlatformTestUtil
 import dev.commitnews.core.BundledHeadlines
 import dev.commitnews.core.NewsItem
 import dev.commitnews.core.Section
@@ -81,11 +82,22 @@ class NewsWidgetTest : GitIdeTestCase() {
         waitUntil("다시 바뀜") { view.item != held }
     }
 
+    // 테스트용 IDE에는 창이 없어서 아무 일도 하지 않는 창을 대신 넘긴다.
+    private val frame =
+        Proxy.newProxyInstance(javaClass.classLoader, arrayOf(IdeFrame::class.java)) { _, _, _ -> null } as IdeFrame
+    private val activation
+        get() = ApplicationManager.getApplication().messageBus.syncPublisher(ApplicationActivationListener.TOPIC)
+
+    fun `test 창이 비활성 상태로 시작해도 첫 제목은 나온다`() {
+        // 위젯이 창 상태를 구독한 뒤, 첫 제목이 나오기 전에 비활성으로 만든다.
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
+        assertNull(view.item)
+        activation.applicationDeactivated(frame)
+        waitForNews()
+    }
+
     fun `test 창이 비활성 상태면 멈추고 돌아오면 다시 바뀐다`() {
         waitForNews()
-        // 테스트용 IDE에는 창이 없어서 아무 일도 하지 않는 창을 대신 넘긴다.
-        val frame = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(IdeFrame::class.java)) { _, _, _ -> null } as IdeFrame
-        val activation = ApplicationManager.getApplication().messageBus.syncPublisher(ApplicationActivationListener.TOPIC)
         activation.applicationDeactivated(frame)
         val held = view.item
         val until = System.currentTimeMillis() + 4_500
