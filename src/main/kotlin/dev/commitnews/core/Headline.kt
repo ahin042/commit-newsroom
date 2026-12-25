@@ -1,9 +1,7 @@
 package dev.commitnews.core
 
 /** 화면에 그대로 내보낼 수 있는 완성된 뉴스. */
-data class NewsItem(val label: String, val title: String) {
-    val tone: BadgeTone get() = BadgeTone.of(label)
-}
+data class NewsItem(val label: String, val title: String)
 
 /** 값이 채워지기 전의 문구. */
 class Headline(
