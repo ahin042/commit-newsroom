@@ -107,6 +107,10 @@ Every headline is one line in [`headlines/en.txt`](src/main/resources/headlines/
 
 `{lines}`, `{hours}` and `{commits}` are replaced with the current values, and `{commits:commit/commits}` picks the singular or plural word. The top of the file lists the conditions you can use. Rebuild the plugin to see your changes.
 
+## Privacy
+
+The plugin collects no data and makes no network connections. Everything it shows comes from Git on your computer.
+
 ## Development
 
 | Command | What it does |
@@ -127,3 +131,7 @@ The code is in `src/main/kotlin/dev/commitnews`.
 | `settings` | Stored settings and the settings page |
 
 To rename the plugin, change `pluginName` in `gradle.properties`. The name in `README.md` and `README.ko.md` has to be changed separately.
+
+## License
+
+[MIT](LICENSE)

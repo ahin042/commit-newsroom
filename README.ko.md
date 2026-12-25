@@ -107,6 +107,10 @@ git push -u origin HEAD
 
 `{lines}`, `{hours}`, `{commits}` 자리에 지금 값이 들어갑니다. 쓸 수 있는 조건은 파일 맨 위에 적혀 있습니다. 고친 뒤 다시 빌드하면 반영됩니다.
 
+## 개인정보
+
+어떤 정보도 모으지 않고 네트워크에 연결하지도 않습니다. 보여주는 값은 모두 내 컴퓨터의 Git에서 읽습니다.
+
 ## 개발
 
 | 명령 | 하는 일 |
@@ -127,3 +131,7 @@ git push -u origin HEAD
 | `settings` | 설정값과 설정 화면 |
 
 플러그인 이름은 `gradle.properties`의 `pluginName`에서 바꿉니다. `README.md`와 `README.ko.md`에 적힌 이름은 따로 고쳐야 합니다.
+
+## 라이선스
+
+[MIT](LICENSE)
