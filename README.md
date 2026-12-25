@@ -4,7 +4,7 @@ English | [한국어](README.ko.md)
 
 Put off committing, and your status bar goes to breaking news.
 
-![News ticker in the status bar](docs/ticker.gif)
+![News ticker in the status bar](docs/ticker-en.gif)
 
 Commit Newsroom is a plugin for IntelliJ-based IDEs that reports your commit status as a news ticker in the status bar. Its headlines cover how many lines you haven't committed, how long they've been sitting there, and how many commits you haven't pushed.
 
