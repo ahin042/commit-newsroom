@@ -40,6 +40,11 @@ class NewsSettings : SerializablePersistentStateComponent<NewsSettings.Options>(
                 disaster = Threshold(disasterLines, disasterHours),
             )
 
+        /** 뒤 단계의 기준이 앞 단계보다 작으면 앞 단계가 나올 수 없다. */
+        val areStagesInOrder: Boolean
+            get() = cautionLines <= warningLines && warningLines <= disasterLines &&
+                cautionHours <= warningHours && warningHours <= disasterHours
+
         fun isOffAirOn(date: LocalDate): Boolean = offAirDate == date.toString()
 
         /** 설정 파일을 직접 고쳐 엉뚱한 값이 들어와도 화면이 깨지지 않게 한다. */

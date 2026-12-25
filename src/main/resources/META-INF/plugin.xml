@@ -18,5 +18,10 @@
         <statusBarWidgetFactory id="dev.commitnews.ticker"
                                 implementation="dev.commitnews.ui.NewsWidgetFactory"
                                 order="last"/>
+        <applicationConfigurable id="dev.commitnews.settings"
+                                 instance="dev.commitnews.settings.NewsConfigurable"
+                                 parentId="tools"
+                                 bundle="messages.CommitNewsBundle"
+                                 key="plugin.name"/>
     </extensions>
 </idea-plugin>
