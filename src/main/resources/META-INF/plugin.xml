@@ -1,0 +1,15 @@
+<idea-plugin>
+    <!-- id, name, version은 빌드할 때 gradle.properties 값으로 채워진다. -->
+    <vendor>commitnews</vendor>
+
+    <description><![CDATA[
+    <p>Shows the state of your uncommitted and unpushed work as breaking-news headlines in the status bar.</p>
+    <p>커밋 안 한 줄 수, 지난 시간, 푸시 안 한 커밋 수를 상태바에서 뉴스 자막처럼 보여줍니다. 파일과 Git 상태는 읽기만 합니다.</p>
+    ]]></description>
+
+    <resource-bundle>messages.CommitNewsBundle</resource-bundle>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.vcs</depends>
+    <depends>Git4Idea</depends>
+</idea-plugin>
