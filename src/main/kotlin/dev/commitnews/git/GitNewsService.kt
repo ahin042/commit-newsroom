@@ -7,6 +7,8 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.changes.ChangeListListener
+import dev.commitnews.core.Flash
+import dev.commitnews.core.Section
 import git4idea.repo.GitRepository
 import git4idea.repo.GitRepositoryChangeListener
 import git4idea.repo.GitRepositoryManager
@@ -26,7 +28,23 @@ import kotlinx.coroutines.flow.shareIn
 import java.nio.file.Path
 
 /** @property events 이번에 새로 일어난 커밋과 푸시. 처음 읽을 때는 비어 있다. */
-data class NewsUpdate(val snapshot: NewsSnapshot, val events: List<NewsEvent>)
+data class NewsUpdate(val snapshot: NewsSnapshot, val events: List<NewsEvent>) {
+
+    /** 한꺼번에 여러 일이 일어났으면 합쳐서 하나로 알린다. 커밋하고 바로 푸시했으면 푸시만 알린다. */
+    fun flashAt(now: Long): Flash? {
+        val state = snapshot.stateAt(now)
+        val pushes = events.filterIsInstance<NewsEvent.Pushed>()
+        val commits = events.filterIsInstance<NewsEvent.Committed>()
+        return when {
+            pushes.isNotEmpty() -> {
+                val pushed = pushes.map { it.commits }
+                Flash(Section.PUSHED, state.copy(commits = if (null in pushed) null else pushed.filterNotNull().sum()))
+            }
+            commits.isNotEmpty() -> Flash(Section.COMMITTED, state.copy(lines = commits.sumOf { it.lines }))
+            else -> null
+        }
+    }
+}
 
 /** Git 변경을 지켜보다가 백그라운드에서 값을 모은다. */
 @Service(Service.Level.PROJECT)
