@@ -12,6 +12,8 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.vcs</depends>
     <depends>Git4Idea</depends>
+    <!-- 2026.3부터 버전 관리 기능이 별도 플러그인으로 나뉘었다. 그 전 버전에는 없으므로 선택 의존으로 둔다. -->
+    <depends optional="true" config-file="commit-news-vcs.xml">com.intellij.platform.vcs</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- 다른 위젯의 폭이 바뀌어도 자막이 움직이지 않도록 맨 끝에 둔다. -->
