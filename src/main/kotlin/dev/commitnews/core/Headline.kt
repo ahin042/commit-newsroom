@@ -9,14 +9,10 @@ class Headline(
     val template: String,
     private val conditions: List<Condition> = emptyList(),
 ) {
-    private val variables = Variable.entries.filter { it.placeholder in template }
-
-    init {
-        val unknown = placeholderPattern.findAll(template).map { it.value }
-            .filter { found -> Variable.entries.none { it.placeholder == found } }
-            .toList()
-        require(unknown.isEmpty()) { "알 수 없는 값: ${unknown.joinToString()}" }
-    }
+    private val variables: Set<Variable> = bracesPattern.findAll(template).map { braces ->
+        val name = placeholderPattern.matchEntire(braces.value)?.groupValues?.get(1)
+        requireNotNull(name?.let(Variable::named)) { "알 수 없는 값: ${braces.value}" }
+    }.toSet()
 
     /**
      * 적힌 조건을 모두 만족하고, 문구에 들어가는 값이 1 이상일 때만 내보낸다.
@@ -26,8 +22,14 @@ class Headline(
         conditions.all { it.isMetBy(state) } && variables.all { (it.valueIn(state) ?: 0) >= 1 }
 
     fun render(state: NewsState): NewsItem {
-        val title = variables.fold(template) { text, variable ->
-            text.replace(variable.placeholder, variable.valueIn(state).toString())
+        val title = placeholderPattern.replace(template) { match ->
+            val (name, singular, plural) = match.destructured
+            val value = Variable.named(name)?.valueIn(state)
+            when {
+                plural.isEmpty() -> value.toString()
+                value == 1 -> singular
+                else -> plural
+            }
         }
         return NewsItem(label, title)
     }
@@ -35,6 +37,7 @@ class Headline(
     override fun toString(): String = "[$label] $template"
 
     private companion object {
-        val placeholderPattern = Regex("""\{[^}]*}""")
+        val bracesPattern = Regex("""\{[^}]*}""")
+        val placeholderPattern = Regex("""\{(\w+)(?::([^{}/]+)/([^{}/]+))?}""")
     }
 }

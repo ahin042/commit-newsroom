@@ -34,7 +34,18 @@ class HeadlineTest {
     }
 
     @Test
+    fun `값이 1인지에 따라 낱말을 고른다`() {
+        val headline = Headline("Traffic", "{commits} {commits:commit lands/commits land}")
+
+        assertEquals("1 commit lands", headline.render(NewsState(commits = 1)).title)
+        assertEquals("12 commits land", headline.render(NewsState(commits = 12)).title)
+        assertFalse(headline.isTrueIn(NewsState(commits = 0)))
+    }
+
+    @Test
     fun `모르는 값이 들어간 문구는 거부한다`() {
+        assertThrows(IllegalArgumentException::class.java) { Headline("Breaking", "{line:a/b}") }
+        assertThrows(IllegalArgumentException::class.java) { Headline("Breaking", "{lines:line}") }
         assertThrows(IllegalArgumentException::class.java) { Headline("속보", "{line}줄 발생") }
     }
 }
