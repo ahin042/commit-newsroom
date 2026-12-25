@@ -12,4 +12,11 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.vcs</depends>
     <depends>Git4Idea</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- 다른 위젯의 폭이 바뀌어도 자막이 움직이지 않도록 맨 끝에 둔다. -->
+        <statusBarWidgetFactory id="dev.commitnews.ticker"
+                                implementation="dev.commitnews.ui.NewsWidgetFactory"
+                                order="last"/>
+    </extensions>
 </idea-plugin>
