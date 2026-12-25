@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#CED0D6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 어두운 테마용 로고. pluginIcon.svg와 색만 다르다. -->
+  <rect x="3" y="9" width="34" height="22" rx="4" stroke-width="2"/>
+  <path d="M7.2 24.4V15.6L11.6 24.4V15.6"/>
+  <path d="M18.6 15.6H14.9V24.4H18.6M14.9 20H18"/>
+  <path d="M21.2 15.6L22.6 24.4L24.4 18L26.2 24.4L27.6 15.6"/>
+  <path d="M33 17.1C32.7 16.1 32.1 15.6 31.4 15.6C30.4 15.6 29.7 16.4 29.7 17.5C29.7 20.3 33.2 19.6 33.2 22.4C33.2 23.6 32.4 24.4 31.4 24.4C30.5 24.4 29.8 23.8 29.5 22.9"/>
+</svg>

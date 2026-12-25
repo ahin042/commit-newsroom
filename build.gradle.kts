@@ -49,6 +49,19 @@ intellijPlatform {
         }
     }
 
+    // 열쇠와 토큰은 저장소에 두지 않는다. 준비 방법은 docs/publishing.md에 있다.
+    providers.gradleProperty("commitNewsroomSigningDir").orNull?.let { directory ->
+        signing {
+            certificateChainFile = file("$directory/chain.crt")
+            privateKeyFile = file("$directory/private.pem")
+            password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+        }
+    }
+
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
+
     pluginVerification {
         ides {
             // 최소 지원 버전의 다른 IDE와 최신 버전을 함께 확인한다.
@@ -67,6 +80,8 @@ tasks.processResources {
     val tokens = mapOf("pluginName" to pluginName.get())
     inputs.properties(tokens)
     filteringCharset = "UTF-8"
+    // MIT 라이선스는 사본마다 전문을 함께 넣어야 한다.
+    from("LICENSE") { into("META-INF") }
     filesMatching("messages/*.properties") {
         filter<ReplaceTokens>("tokens" to tokens)
     }

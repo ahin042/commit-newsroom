@@ -14,3 +14,7 @@ build/
 
 # OS
 .DS_Store
+
+# 서명 열쇠
+*.pem
+*.crt

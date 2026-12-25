@@ -1,11 +1,31 @@
-<idea-plugin>
+<idea-plugin url="https://github.com/ahin042/commit-newsroom">
     <!-- id, name, version은 빌드할 때 gradle.properties 값으로 채워진다. -->
-    <vendor>commitnews</vendor>
+    <vendor url="https://github.com/ahin042">ahin042</vendor>
 
     <description><![CDATA[
-    <p>Shows the state of your uncommitted and unpushed work as breaking-news headlines in the status bar.</p>
-    <p>커밋 안 한 줄 수, 지난 시간, 푸시 안 한 커밋 수를 상태바에서 뉴스 자막처럼 보여줍니다. 파일과 Git 상태는 읽기만 합니다.</p>
+    <p>News ticker for your uncommitted code. Put off committing, and your status bar goes to breaking news.</p>
+    <ul>
+      <li>Headlines report your uncommitted lines, the hours since your first change, and your unpushed commits.</li>
+      <li>The news gets more urgent through four levels: Calm, Caution, Warning and Disaster. You choose the limits.</li>
+      <li>A commit, a push or a level change cuts in right away as breaking news.</li>
+      <li>Hover to pause, click to open the commit window, right-click for the next headline or to go off air for today.</li>
+      <li>Headlines are available in English and Korean.</li>
+    </ul>
+    <p>The plugin only reads your files and Git state. It never changes them, and it collects or sends no data.</p>
+    <p>Requires the Git plugin. Options are in <b>Settings | Tools | Commit Newsroom</b>.</p>
+    <p><a href="https://github.com/ahin042/commit-newsroom">Source code</a> | <a href="https://github.com/ahin042/commit-newsroom/issues">Report an issue</a></p>
+    <br/>
+    <p>커밋을 미루면 상태바에서 속보가 나옵니다. 커밋 안 한 줄 수, 변경이 생긴 뒤 지난 시간, 푸시 안 한 커밋 수를 뉴스 자막으로 알려줍니다. 파일과 Git 상태는 읽기만 하고, 어떤 정보도 모으거나 보내지 않습니다.</p>
     ]]></description>
+
+    <change-notes><![CDATA[
+    <p>First release.</p>
+    <ul>
+      <li>News ticker in the status bar with four alert levels</li>
+      <li>Breaking news for commits, pushes and level changes</li>
+      <li>Headlines, menus and settings in English and Korean</li>
+    </ul>
+    ]]></change-notes>
 
     <resource-bundle>messages.CommitNewsBundle</resource-bundle>
 
