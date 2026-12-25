@@ -8,6 +8,7 @@ import com.intellij.openapi.actionSystem.ActionUiKind
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.IdeActions
+import com.intellij.openapi.actionSystem.Separator
 import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.application.ApplicationActivationListener
 import com.intellij.openapi.application.ApplicationManager
@@ -15,6 +16,7 @@ import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.asContextElement
 import com.intellij.openapi.components.service
+import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
@@ -29,6 +31,7 @@ import dev.commitnews.core.Stage
 import dev.commitnews.core.TitleTimeline
 import dev.commitnews.git.GitNewsService
 import dev.commitnews.git.NewsSnapshot
+import dev.commitnews.settings.NewsConfigurable
 import dev.commitnews.settings.NewsSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -255,6 +258,10 @@ class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomSt
             DumbAwareAction.create(CommitNewsBundle.message("menu.next")) { skips.trySend(Unit) },
             DumbAwareAction.create(CommitNewsBundle.message("menu.off.air")) {
                 settings.change { it.copy(offAirDate = LocalDate.now().toString()) }
+            },
+            Separator.getInstance(),
+            DumbAwareAction.create(CommitNewsBundle.message("menu.settings")) {
+                ShowSettingsUtil.getInstance().showSettingsDialog(project, NewsConfigurable::class.java)
             },
         )
         ActionManager.getInstance().createActionPopupMenu(ActionPlaces.STATUS_BAR_PLACE, group).component.show(view, point.x, point.y)
