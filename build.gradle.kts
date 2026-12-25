@@ -1,6 +1,7 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
@@ -29,6 +30,8 @@ kotlin {
         // 2025.3에 들어 있는 Kotlin 표준 라이브러리(2.2.20)에 맞춘다.
         languageVersion = KotlinVersion.KOTLIN_2_2
         apiVersion = KotlinVersion.KOTLIN_2_2
+        // 플랫폼 인터페이스의 기본 메서드를 우리 클래스에 다시 만들어 넣지 않는다. 사용 중단된 메서드까지 딸려 오기 때문이다.
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
     }
 }
 
@@ -53,6 +56,11 @@ intellijPlatform {
             create(IntelliJPlatformType.IntellijIdea, "2026.3.2")
         }
     }
+}
+
+// 본 코드의 생성자가 바뀌어도 테스트를 다시 컴파일하지 않아 NoSuchMethodError가 나는 일이 있어 매번 전부 컴파일한다.
+tasks.compileTestKotlin {
+    incremental = false
 }
 
 tasks.processResources {
