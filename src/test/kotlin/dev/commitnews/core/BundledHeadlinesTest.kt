@@ -3,11 +3,28 @@ package dev.commitnews.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 
 /** 실제 문구 파일을 있을 수 있는 상태 조합 전부에 대 보고 검사한다. */
-class BundledHeadlinesTest {
-    private val book = BundledHeadlines.book
+@RunWith(Parameterized::class)
+class BundledHeadlinesTest(private val language: Language) {
+    /** 문구가 무엇을 말하는지 알아보는 표현. */
+    private class Claims(val zero: Regex, val push: Regex, val noCommit: Regex, val allDone: Regex)
+
+    private val claims = when (language) {
+        Language.KOREAN -> Claims(
+            zero = Regex("""(?<!\d)0(줄|시간|개)"""), push = Regex("푸시"), noCommit = Regex("커밋 없"), allDone = Regex("모두 완료"),
+        )
+        Language.ENGLISH -> Claims(
+            zero = Regex("""\b0\b"""), push = Regex("push", RegexOption.IGNORE_CASE),
+            noCommit = Regex("no commits|without a commit", RegexOption.IGNORE_CASE), allDone = Regex("Everything committed and pushed"),
+        )
+    }
+
+    private val book = BundledHeadlines.book(language)
     private val stageSections = Stage.entries.map { Section.of(it) }
 
     private val states: List<NewsState> = buildList {
@@ -61,25 +78,24 @@ class BundledHeadlinesTest {
         for (state in states) for (section in Section.entries) for (headline in usable(section, state)) {
             val title = headline.render(state).title
             assertFalse(title, title.contains('{') || title.contains("null"))
-            assertFalse("$title $state", state.lines > 0 && Regex("""(?<!\d)0(줄|시간|개)""").containsMatchIn(title))
+            assertFalse("$title $state", state.lines > 0 && claims.zero.containsMatchIn(title))
         }
     }
 
     @Test
     fun `업스트림이 없으면 푸시 이야기를 하지 않는다`() {
         for (state in states.filter { it.commits == null }) for (section in stageSections + Section.COMMITTED) {
-            val aboutPush = usable(section, state).filter { "푸시" in it.template }
+            val aboutPush = usable(section, state).filter { claims.push.containsMatchIn(it.template) }
             assertTrue("$aboutPush $state", aboutPush.isEmpty())
         }
     }
 
     @Test
     fun `중간에 커밋했으면 커밋이 없었다고 하지 않는다`() {
-        val claimsNoCommit = Regex("커밋 없")
-        assertEquals(3, stageSections.flatMap { book.headlines(it) }.count { claimsNoCommit.containsMatchIn(it.template) })
+        assertEquals(3, stageSections.flatMap { book.headlines(it) }.count { claims.noCommit.containsMatchIn(it.template) })
 
         for (state in states.filter { !it.noCommitSinceChange }) for (section in stageSections) {
-            val wrong = usable(section, state).filter { claimsNoCommit.containsMatchIn(it.template) }
+            val wrong = usable(section, state).filter { claims.noCommit.containsMatchIn(it.template) }
             assertTrue("$wrong $state", wrong.isEmpty())
         }
     }
@@ -87,8 +103,27 @@ class BundledHeadlinesTest {
     @Test
     fun `모두 완료했다는 문구는 정말 그럴 때만 나온다`() {
         for (state in states) {
-            val shown = usable(Section.CALM, state).any { "모두 완료" in it.template }
+            val shown = usable(Section.CALM, state).any { claims.allDone.containsMatchIn(it.template) }
             assertEquals("$state", state.clean && state.synced, shown)
         }
+    }
+
+    @Test
+    fun `영어 낱말은 1일 때만 단수로 쓴다`() {
+        assumeTrue(language == Language.ENGLISH)
+        val counted = Regex("""\b(\d+) (?:uncommitted )?(line|commit|hour)(s?)\b""")
+        for (state in states) for (section in Section.entries) for (headline in usable(section, state)) {
+            val title = headline.render(state).title
+            for (match in counted.findAll(title)) {
+                val (number, _, plural) = match.destructured
+                assertEquals(title, number != "1", plural.isNotEmpty())
+            }
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun languages() = Language.entries
     }
 }

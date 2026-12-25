@@ -8,10 +8,10 @@ import org.junit.Test
 
 class NewsroomTest {
     private val rules = StageRules()
-    private val newsroom = Newsroom(BundledHeadlines.book)
+    private val newsroom = Newsroom(BundledHeadlines.book(Language.KOREAN))
 
     private fun titles(section: Section, state: NewsState) =
-        BundledHeadlines.book.headlines(section).filter { it.isTrueIn(state) }.map { it.render(state) }
+        newsroom.book.headlines(section).filter { it.isTrueIn(state) }.map { it.render(state) }
 
     @Test
     fun `처음 켰을 때는 속보로 치지 않는다`() {
@@ -48,6 +48,17 @@ class NewsroomTest {
         assertTrue(broadcast.item in titles(Section.COMMITTED, flash.state))
         assertFalse(newsroom.hasBreaking(after, rules))
         assertFalse(newsroom.next(after, rules)!!.breaking)
+    }
+
+    @Test
+    fun `언어를 바꾸면 다음 뉴스부터 바뀐다`() {
+        newsroom.next(NewsState(lines = 100), rules)
+        newsroom.book = BundledHeadlines.book(Language.ENGLISH)
+
+        val broadcast = newsroom.next(NewsState(lines = 100), rules)!!
+
+        assertTrue(broadcast.item in titles(Section.CAUTION, NewsState(lines = 100)))
+        assertFalse("언어가 바뀐 것은 속보가 아니다", broadcast.breaking)
     }
 
     @Test

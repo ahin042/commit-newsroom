@@ -2,6 +2,7 @@ package dev.commitnews.settings
 
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.options.ConfigurationException
+import com.intellij.openapi.ui.ComboBox
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.ui.JBIntSpinner
 import com.intellij.ui.components.JBCheckBox
@@ -40,6 +41,8 @@ class NewsConfigurableTest : BasePlatformTestCase() {
 
     private val numbers get() = UIUtil.findComponentsOfType(component, JBIntSpinner::class.java)
 
+    private val language get() = UIUtil.findComponentsOfType(component, ComboBox::class.java).single()
+
     private fun checkBox(key: String) =
         UIUtil.findComponentsOfType(component, JBCheckBox::class.java).single { it.text == message(key) }
 
@@ -55,11 +58,13 @@ class NewsConfigurableTest : BasePlatformTestCase() {
         assertEquals(listOf(360, 6, 100, 1, 300, 3, 500, 6), numbers.map { it.number })
         assertTrue(checkBox("settings.enabled").isSelected)
         assertFalse(checkBox("settings.off.air").isSelected)
+        assertEquals(LanguageChoice.SAME_AS_IDE, language.selectedItem)
         assertFalse(configurable.isModified)
     }
 
     fun `test 모든 값을 바꿔 저장한다`() {
         listOf(500, 10, 50, 2, 200, 4, 800, 8).zip(numbers) { value, spinner -> spinner.number = value }
+        language.selectedItem = LanguageChoice.ENGLISH
         checkBox("settings.animate").isSelected = false
         checkBox("settings.blink").isSelected = false
         checkBox("settings.enabled").isSelected = false
@@ -72,7 +77,7 @@ class NewsConfigurableTest : BasePlatformTestCase() {
             NewsSettings.Options(
                 enabled = false, width = 500, intervalSeconds = 10,
                 cautionLines = 50, cautionHours = 2, warningLines = 200, warningHours = 4, disasterLines = 800, disasterHours = 8,
-                animateTransition = false, blinkInDisaster = false,
+                animateTransition = false, blinkInDisaster = false, language = LanguageChoice.ENGLISH,
             ),
             settings.options.value,
         )

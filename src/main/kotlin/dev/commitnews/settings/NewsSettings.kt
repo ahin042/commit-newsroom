@@ -18,7 +18,10 @@ import java.time.LocalDate
 @State(name = "CommitNewsSettings", storages = [Storage("commit-news.xml")])
 class NewsSettings : SerializablePersistentStateComponent<NewsSettings.Options>(Options()) {
 
-    /** @property offAirDate "오늘 방송 종료"를 누른 날짜. 그날이 지나면 저절로 다시 켜진다. */
+    /**
+     * @property offAirDate "오늘 방송 종료"를 누른 날짜. 그날이 지나면 저절로 다시 켜진다.
+     * @property languageCommandTime 마지막으로 따른 터미널 명령의 시각. 설정 화면에서 고른 언어를 옛 명령이 되돌리지 않게 한다.
+     */
     data class Options(
         @Property val enabled: Boolean = true,
         @Property val width: Int = 360,
@@ -32,6 +35,8 @@ class NewsSettings : SerializablePersistentStateComponent<NewsSettings.Options>(
         @Property val animateTransition: Boolean = true,
         @Property val blinkInDisaster: Boolean = true,
         @Property val offAirDate: String? = null,
+        @Property val language: LanguageChoice = LanguageChoice.SAME_AS_IDE,
+        @Property val languageCommandTime: Long = 0,
     ) {
         val rules: StageRules
             get() = StageRules(

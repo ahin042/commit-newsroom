@@ -31,6 +31,7 @@ import dev.commitnews.core.Stage
 import dev.commitnews.core.TitleTimeline
 import dev.commitnews.git.GitNewsService
 import dev.commitnews.git.NewsSnapshot
+import dev.commitnews.settings.LanguageCommand
 import dev.commitnews.settings.NewsConfigurable
 import dev.commitnews.settings.NewsSettings
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.awt.AWTEvent
 import java.awt.Point
@@ -64,9 +66,13 @@ import javax.swing.SwingUtilities
  * 구독, 타이머, 애니메이션이 모두 [job] 아래에서 돌기 때문에 위젯이 사라지거나
  * 프로젝트가 닫히면 한꺼번에 멈춘다.
  */
-class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomStatusBarWidget {
+class NewsWidget(
+    private val project: Project,
+    scope: CoroutineScope,
+    private val languageCommand: LanguageCommand = LanguageCommand(),
+) : CustomStatusBarWidget {
     private val settings = NewsSettings.getInstance()
-    private val newsroom = Newsroom(BundledHeadlines.book)
+    private val newsroom = Newsroom(currentBook())
     private val view = TickerView()
 
     private val snapshot = MutableStateFlow<NewsSnapshot?>(null)
@@ -114,6 +120,14 @@ class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomSt
                         revision.update { count -> count + 1 }
                     }
                 }
+                launch {
+                    settings.options.map { currentBook() }.distinctUntilChanged().collect { book ->
+                        if (newsroom.book === book) return@collect
+                        newsroom.book = book
+                        // 이전 언어로 된 제목이 남지 않게 바로 다음 뉴스로 넘긴다.
+                        skips.trySend(Unit)
+                    }
+                }
                 launch { blink() }
                 settings.options.map { it.enabled to it.offAirDate }.distinctUntilChanged().collectLatest { (enabled, _) ->
                     if (!enabled) return@collectLatest
@@ -129,6 +143,7 @@ class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomSt
 
     private suspend fun broadcastWhileGitIsAvailable() = try {
         coroutineScope {
+            launch { followLanguageCommand() }
             launch {
                 project.service<GitNewsService>().updates.withIndex().collect { (index, update) ->
                     // 처음 받는 것은 이미 지나간 소식일 수 있어 끼어들지 않는다.
@@ -149,7 +164,21 @@ class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomSt
         snapshot.value = null
     }
 
+    private suspend fun followLanguageCommand() {
+        while (true) {
+            val handled = settings.options.value.languageCommandTime
+            withContext(Dispatchers.IO) { languageCommand.read(handled) }?.let { request ->
+                settings.change { it.copy(language = request.language, languageCommandTime = request.time) }
+            }
+            delay(COMMAND_CHECK_MILLIS)
+        }
+    }
+
+    private fun currentBook() = BundledHeadlines.book(settings.options.value.language.language)
+
     private suspend fun broadcast() {
+        // 자막이 꺼져 있는 동안 쌓인 넘기기 요청은 버린다.
+        skips.tryReceive()
         // 첫 제목은 교체가 아니므로 창이 비활성 상태여도 바로 보여준다.
         var immediately = true
         while (true) {
@@ -291,6 +320,7 @@ class NewsWidget(private val project: Project, scope: CoroutineScope) : CustomSt
         private const val BREAKING_MILLIS = 10_000L
         private const val BLINK_MILLIS = 900L
         private const val RETRY_MILLIS = 1_000L
+        private const val COMMAND_CHECK_MILLIS = 1_000L
 
         /** 긴 제목을 1초에 미는 길이(px). */
         private const val SCROLL_SPEED = 40

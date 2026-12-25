@@ -1,0 +1,17 @@
+#!/bin/sh
+# Changes the headline language of Commit Newsroom in every open IDE.
+# It only writes one word to ~/.commit-newsroom, which the plugin reads.
+
+case "$1" in
+    korea | korean | ko | kr | 한국어) language=korean message="뉴스를 한국어로 내보냅니다." ;;
+    english | en | us | 영어) language=english message="Headlines are now in English." ;;
+    auto | ide) language=auto message="Headlines now follow the IDE language." ;;
+    *)
+        echo "Usage: newsroom korea | english | auto" >&2
+        exit 2
+        ;;
+esac
+
+# Write to a temporary file first so the plugin never reads a half-written one.
+file="$HOME/.commit-newsroom"
+echo "$language" > "$file.$$" && mv -f "$file.$$" "$file" && echo "$message"

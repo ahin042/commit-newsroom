@@ -21,7 +21,7 @@ class NewsSettingsTest {
     @Test
     fun `바꾼 값을 알리고 저장했다가 그대로 읽는다`() {
         val settings = NewsSettings()
-        settings.change { it.copy(width = 500, disasterHours = 9, blinkInDisaster = false, offAirDate = "2026-12-26") }
+        settings.change { it.copy(width = 500, disasterHours = 9, blinkInDisaster = false, offAirDate = "2026-12-26", language = LanguageChoice.ENGLISH) }
         assertEquals(500, settings.options.value.width)
 
         val restored = NewsSettings()

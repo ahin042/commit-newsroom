@@ -8,8 +8,12 @@ data class Flash(val section: Section, val state: NewsState)
 /** @property breaking 순환 중인 문구가 아니라 단계 변경, 커밋, 푸시를 알리는 소식인지. */
 data class Broadcast(val item: NewsItem, val stage: Stage, val breaking: Boolean)
 
-/** 다음에 내보낼 뉴스를 정한다. */
-class Newsroom(private val book: HeadlineBook, random: Random = Random.Default) {
+/**
+ * 다음에 내보낼 뉴스를 정한다.
+ *
+ * @property book 언어를 바꾸면 도중에 바꿔 끼운다.
+ */
+class Newsroom(var book: HeadlineBook, random: Random = Random.Default) {
     private val headlines = HeadlineRotation(random)
     private val flashes = HeadlineRotation(random)
     private var pending: Flash? = null

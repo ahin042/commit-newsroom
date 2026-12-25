@@ -1,0 +1,77 @@
+# News headlines
+#
+# Format: [label] headline | condition, condition
+#
+# Values you can use
+#   {lines}    uncommitted lines
+#   {hours}    hours since the first uncommitted change
+#   {commits}  unpushed commits
+#   {lines:line/lines}  picks a word: the first one when the value is 1, otherwise the second
+#   A headline never appears while a value it uses is 0 or unknown, even without a condition.
+#
+# Conditions (all of them must be true)
+#   Comparisons such as lines=0, hours>=1, commits<=2. Without an upstream, every commits comparison is false.
+#   clean      no uncommitted changes at all (binary files included)
+#   synced     every repository has an upstream and nothing to push
+#   no-commit  no commit has been made since the first uncommitted change
+#
+# Add no-commit to any headline that says there has been no commit, such as "No commits" or "without a commit".
+# Leave out names of people, repositories and files.
+
+== Calm ==
+[Weather] 0 uncommitted lines, clear skies nationwide | lines=0
+[Brief] Everything committed and pushed in rare outbreak of peace | clean, commits=0, synced
+[Weather] Light dusting of {lines} uncommitted {lines:line/lines}, no umbrella needed
+[Markets] Uncommitted code steady at {lines} {lines:line/lines}, analysts call it "healthy"
+[Traffic] {commits} {commits:commit/commits} waiting to be pushed, roads clear | commits<=2
+[Brief] Commit officials: "Nothing unusual to report"
+[Arts] Peaceful working tree shortlisted for landscape of the year
+
+== Caution ==
+[Breaking] {lines} uncommitted {lines:line/lines} reported, officials say "still fine"
+[Markets] Uncommitted line count hits {lines} in intraday trading
+[Local] {hours} {hours:hour/hours} without a commit as "just a sec" drags on | no-commit, hours>=1
+[Weather] Clouds of {lines} uncommitted {lines:line/lines} rolling in, skies turning gray
+[Local] {hours} {hours:hour/hours} since changes began, coder insists "almost done"
+[Markets] Uncommitted changes held for {hours} {hours:hour/hours}, experts advise smaller commits
+[Traffic] {commits} {commits:commit/commits} waiting to be pushed, expect slow traffic | commits>=1
+[Brief] Commit advisory issued, officials say "it's easy if you do it now"
+
+== Warning ==
+[Breaking] No commits for {hours} {hours:hour/hours}, expert warns "one coffee spill and it's over" | no-commit, hours>=1
+[Exclusive] {lines} uncommitted {lines:line/lines}, "almost done" claimed for third time
+[Traffic] {commits} {commits:commit/commits} waiting to be pushed, heavy congestion | commits>=3
+[Weather] Storm clouds of {lines} uncommitted {lines:line/lines} moving in, bring a commit umbrella
+[Markets] Uncommitted debt climbs to {lines} {lines:line/lines}, lenders getting nervous
+[Local] Changes left alone for {hours} {hours:hour/hours}, neighbors "only hear typing"
+[Breaking] Uncommitted changes adrift for {hours} {hours:hour/hours}, rescuers say "one commit will do"
+[Brief] Commit warning issued, public urged to head for the commit window
+
+== Disaster ==
+[Special Report] {lines} uncommitted {lines:line/lines}, commit message likely to be "fix"
+[Urgent] No commits for {hours} {hours:hour/hours}, conflict alert in effect | no-commit, hours>=1
+[Emergency Alert] {lines} uncommitted {lines:line/lines} approaching, commit immediately
+[Urgent] {lines} uncommitted {lines:line/lines} close to overflowing, a commit is the only dam left
+[Special Report] Uncommitted changes stranded for {hours} {hours:hour/hours}, undo can't reach them
+[Emergency Alert] {hours} {hours:hour/hours} since changes began, evacuate to the nearest commit window
+[Breaking] Commit task force convenes, first item: "what do we write in the message?"
+[Traffic] {commits} {commits:commit/commits} waiting to be pushed on top of it all, total gridlock | commits>=3
+
+# The sections below cut in once, right after the event.
+# lines is the number of lines just committed. Everything else is the state after the commit.
+== After a commit ==
+[Breaking] Dramatic deal commits {lines} {lines:line/lines}! Push "under review" | commits>=1
+[Extra] {lines} uncommitted {lines:line/lines} rescued, found safe inside a commit
+[Markets] {lines}-line commit closes, uncommitted index plunges
+[Weather] Commit front passes, clear skies with no changes left | clean
+[Breaking] Commit goes through, witnesses report "huge relief"
+[Brief] Commit received, officials say "this is why we do it"
+
+# commits is the number of commits just pushed. Everything else is the state after the push.
+== After a push ==
+[Extra] {commits} {commits:commit/commits} pushed safe and sound!
+[Traffic] Push jam clears, {commits} {commits:commit reaches its/commits reach their} destination
+[Breaking] {commits} {commits:commit lands/commits land} on the remote, control room erupts in cheers
+[Weather] Push front passes, not a cloud in the commit sky | clean, synced
+[Exclusive] Push succeeds, commits now safe from coffee spills
+[Brief] Remote repository: "Got it, thanks"

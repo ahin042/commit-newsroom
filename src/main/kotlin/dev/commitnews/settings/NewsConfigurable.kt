@@ -8,9 +8,11 @@ import com.intellij.ui.dsl.builder.Panel
 import com.intellij.ui.dsl.builder.RightGap
 import com.intellij.ui.dsl.builder.Row
 import com.intellij.ui.dsl.builder.bindIntValue
+import com.intellij.ui.dsl.builder.bindItem
 import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.builder.selected
+import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.ui.components.JBCheckBox
 import dev.commitnews.CommitNewsBundle.message
 import dev.commitnews.settings.NewsSettings.Options
@@ -33,6 +35,10 @@ class NewsConfigurable : BoundConfigurable(message("plugin.name")) {
                 checkBox(message("settings.off.air"))
                     .comment(message("settings.off.air.comment"))
                     .bind({ it.isOffAirOn(LocalDate.now()) }) { copy(offAirDate = if (it) LocalDate.now().toString() else null) }
+            }
+            row(message("settings.language")) {
+                comboBox(LanguageChoice.entries, textListCellRenderer { it?.displayName })
+                    .bindItem({ settings.options.value.language }, { draft = draft.copy(language = it ?: LanguageChoice.SAME_AS_IDE) })
             }
             row(message("settings.width")) {
                 number(NewsSettings.WIDTH_RANGE, step = 10, message("settings.width.unit"), { it.width }) { copy(width = it) }

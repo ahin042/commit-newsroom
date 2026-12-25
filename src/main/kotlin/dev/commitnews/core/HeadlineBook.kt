@@ -1,13 +1,17 @@
 package dev.commitnews.core
 
-/** 문구를 내보내는 상황. 단계별 순환 문구와 커밋·푸시 직후 문구로 나뉜다. */
-enum class Section(val title: String) {
-    CALM("평온"),
-    CAUTION("주의"),
-    WARNING("경고"),
-    DISASTER("재난"),
-    COMMITTED("커밋 직후"),
-    PUSHED("푸시 직후");
+/**
+ * 문구를 내보내는 상황. 단계별 순환 문구와 커밋·푸시 직후 문구로 나뉜다.
+ *
+ * @property titles 문구 파일에 적는 구역 제목. 언어마다 다르게 적을 수 있다.
+ */
+enum class Section(vararg val titles: String) {
+    CALM("평온", "Calm"),
+    CAUTION("주의", "Caution"),
+    WARNING("경고", "Warning"),
+    DISASTER("재난", "Disaster"),
+    COMMITTED("커밋 직후", "After a commit"),
+    PUSHED("푸시 직후", "After a push");
 
     companion object {
         fun of(stage: Stage): Section = when (stage) {
@@ -46,7 +50,7 @@ class HeadlineBook private constructor(private val sections: Map<Section, List<H
                 try {
                     val sectionTitle = sectionLine.matchEntire(line)?.groupValues?.get(1)
                     if (sectionTitle != null) {
-                        current = requireNotNull(Section.entries.find { it.title == sectionTitle }) {
+                        current = requireNotNull(Section.entries.find { sectionTitle in it.titles }) {
                             "알 수 없는 구역: $sectionTitle"
                         }
                     } else {
