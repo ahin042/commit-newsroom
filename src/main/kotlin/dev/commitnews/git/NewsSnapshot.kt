@@ -34,12 +34,18 @@ data class NewsSnapshot(
         /**
          * 변경이 처음 생기면 지금 시각을 적고, 변경이 사라지면 지운다.
          * 아직 읽지 못한 저장소의 기록은 IDE를 켜는 도중일 수 있으므로 남겨 둔다.
+         *
+         * @param firstSeen 이번에 처음 읽은 저장소. 지켜보지 않은 동안 커밋했을 수 있어 [previous]를 그대로 믿지 않는다.
          */
         fun updateDirtySince(
             previous: Map<String, Long>,
             repositories: Map<String, RepoSnapshot>,
             now: Long,
+            firstSeen: Set<String> = emptySet(),
         ): Map<String, Long> = previous.filterKeys { it !in repositories } +
-            repositories.filterValues { !it.clean }.keys.associateWith { previous[it] ?: now }
+            repositories.filterValues { !it.clean }.mapValues { (path, repository) ->
+                val since = previous[path] ?: now
+                if (path in firstSeen && repository.restartedSince(since)) minOf(repository.oldestChange ?: now, now) else since
+            }
     }
 }

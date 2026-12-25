@@ -91,9 +91,10 @@ class GitNewsService(private val project: Project, scope: CoroutineScope) {
                 val events = after.flatMap { (path, snapshot) ->
                     before[path]?.let { readers.getValue(path).detect(it, snapshot) }.orEmpty()
                 }
+                val firstSeen = after.keys - before.keys
                 before = after
 
-                val dirtySince = project.service<DirtySinceStorage>().update(after, System.currentTimeMillis())
+                val dirtySince = project.service<DirtySinceStorage>().update(after, System.currentTimeMillis(), firstSeen)
                 emit(NewsUpdate(NewsSnapshot(after, dirtySince), events))
             }
         } finally {

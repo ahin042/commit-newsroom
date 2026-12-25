@@ -17,6 +17,6 @@ class DirtySinceStorage : SerializablePersistentStateComponent<DirtySinceStorage
     data class Saved(@JvmField val sinceByRoot: Map<String, Long> = emptyMap())
 
     /** 새 상태를 반영하고 갱신된 시각을 돌려준다. */
-    fun update(repositories: Map<String, RepoSnapshot>, now: Long): Map<String, Long> =
-        updateState { Saved(NewsSnapshot.updateDirtySince(it.sinceByRoot, repositories, now)) }.sinceByRoot
+    fun update(repositories: Map<String, RepoSnapshot>, now: Long, firstSeen: Set<String>): Map<String, Long> =
+        updateState { Saved(NewsSnapshot.updateDirtySince(it.sinceByRoot, repositories, now, firstSeen)) }.sinceByRoot
 }

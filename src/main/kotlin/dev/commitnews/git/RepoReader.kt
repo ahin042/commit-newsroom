@@ -1,6 +1,9 @@
 package dev.commitnews.git
 
+import java.io.IOException
+import java.nio.file.Files
 import java.nio.file.InvalidPathException
+import java.nio.file.LinkOption
 import java.nio.file.Path
 
 /**
@@ -9,6 +12,7 @@ import java.nio.file.Path
  * @property upstream 업스트림이 가리키는 커밋. 업스트림이 없으면 null.
  * @property commits 푸시 안 한 커밋 수. 업스트림이 없으면 null.
  * @property reflog 최신 기록이 앞에 온다.
+ * @property oldestChange 바뀐 파일 중 가장 먼저 수정된 것의 수정 시각(밀리초). 지운 파일뿐이라 알 수 없으면 null.
  */
 data class RepoSnapshot(
     val head: String?,
@@ -18,12 +22,22 @@ data class RepoSnapshot(
     val lines: Int,
     val clean: Boolean,
     val reflog: List<ReflogEntry>,
+    val oldestChange: Long? = null,
 ) {
     /** 기록이 남지 않는 저장소라면 확인할 수 없으므로 커밋이 있었다고 본다. */
     fun mayHaveCommitSince(time: Long): Boolean {
         if (head == null) return false
         val fromSecond = time / 1000 * 1000
         return reflog.isEmpty() || reflog.any { it.isCommit && it.time >= fromSecond }
+    }
+
+    /**
+     * [time] 이후의 커밋으로 변경이 모두 사라졌다가 지금 변경이 새로 생긴 것인지.
+     * 남은 변경이 모두 그 커밋보다 나중에 수정됐으면 커밋할 때는 변경이 없었다고 본다.
+     */
+    fun restartedSince(time: Long): Boolean {
+        val fromSecond = time / 1000 * 1000
+        return reflog.any { it.isCommit && it.time >= fromSecond && (oldestChange == null || oldestChange >= it.time + 1000) }
     }
 }
 
@@ -53,8 +67,7 @@ class RepoReader(private val root: Path, private val git: GitRunner) {
             // 첫 커밋 전에는 비교할 커밋이 없다. 스테이징한 파일은 아래에서 직접 센다.
             else -> 0
         }
-        val newFiles = if (status.head == null && status.hasTrackedChanges) status.untracked + stagedBeforeFirstCommit(output)
-        else status.untracked
+        val newFiles = if (status.head == null) status.untracked + status.tracked else status.untracked
 
         return RepoSnapshot(
             head = status.head,
@@ -64,6 +77,7 @@ class RepoReader(private val root: Path, private val git: GitRunner) {
             lines = trackedLines + lineCounter.count(newFiles.mapNotNull(::resolve)),
             clean = !status.hasTrackedChanges && status.untracked.isEmpty(),
             reflog = if (status.head == null) emptyList() else readReflog(),
+            oldestChange = (status.tracked + status.untracked).mapNotNull(::resolve).mapNotNull(::modifiedTime).minOrNull(),
         )
     }
 
@@ -107,13 +121,15 @@ class RepoReader(private val root: Path, private val git: GitRunner) {
         GitRead.REFLOG, "show", "-n", "$REFLOG_SIZE", "--no-show-signature", "--date=unix", ReflogEntry.FORMAT, "HEAD",
     )?.let(ReflogEntry::parse).orEmpty()
 
-    /** 첫 커밋 전의 추적 항목은 모두 `1 A. ... 경로` 모양이고 경로는 아홉 번째 칸이다. */
-    private fun stagedBeforeFirstCommit(output: String): List<String> =
-        output.split('\u0000').filter { it.startsWith("1 ") }.mapNotNull { it.split(' ', limit = 9).getOrNull(8) }
-
     private fun resolve(path: String): Path? = try {
         root.resolve(path)
     } catch (_: InvalidPathException) {
+        null
+    }
+
+    private fun modifiedTime(file: Path): Long? = try {
+        Files.getLastModifiedTime(file, LinkOption.NOFOLLOW_LINKS).toMillis()
+    } catch (_: IOException) {
         null
     }
 

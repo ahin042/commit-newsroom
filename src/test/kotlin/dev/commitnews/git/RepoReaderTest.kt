@@ -184,6 +184,22 @@ class RepoReaderTest {
     }
 
     @Test
+    fun `바뀐 파일 중 가장 먼저 수정된 시각을 읽는다`() {
+        write("edit file.txt", lines(1))
+        write("same.txt", lines(1))
+        write("delete.txt", lines(1))
+        commitAll()
+        assertNull(read().oldestChange)
+
+        Files.delete(root.resolve("delete.txt"))
+        assertNull(read().oldestChange)
+
+        Files.setLastModifiedTime(write("edit file.txt", lines(2)), FileTime.fromMillis(1_600_000_000_000))
+        write("new.txt", lines(1))
+        assertEquals(1_600_000_000_000, read().oldestChange)
+    }
+
+    @Test
     fun `읽어도 저장소의 어떤 파일도 바뀌지 않는다`() {
         write("a.txt", lines(3))
         write("same.txt", lines(3))

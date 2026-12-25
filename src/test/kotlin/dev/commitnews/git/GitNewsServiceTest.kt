@@ -10,6 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.nio.file.Files
+import java.nio.file.attribute.FileTime
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** 테스트용 IDE와 진짜 Git4Idea로 확인한다. */
@@ -53,6 +54,19 @@ class GitNewsServiceTest : GitIdeTestCase() {
         waitUntil("다시 깨끗한 상태") { state()?.clean == true }
     }
 
+    fun `test IDE가 꺼진 동안 커밋했으면 예전 시각을 쓰지 않는다`() {
+        initRepository()
+        val fourHoursAgo = System.currentTimeMillis() - 4 * 3_600_000L
+        project.service<DirtySinceStorage>().loadState(DirtySinceStorage.Saved(mapOf(root.toString() to fourHoursAgo)))
+        val edited = Files.writeString(root.resolve("a.txt"), "1\n2\n3\n")
+        Files.setLastModifiedTime(edited, FileTime.fromMillis(System.currentTimeMillis() + 2_000))
+        registerRepository()
+        collect()
+
+        waitUntil("변경 1줄") { state()?.lines == 1 }
+        assertEquals(0, state()!!.hours)
+    }
+
     fun `test Git 저장소가 없으면 빈 상태를 알린다`() {
         collect()
         waitUntil("첫 소식") { received.isNotEmpty() }
@@ -91,7 +105,7 @@ class GitNewsServiceTest : GitIdeTestCase() {
     fun `test 저장한 시각을 그대로 다시 읽는다`() {
         val storage = DirtySinceStorage()
         val dirty = RepoSnapshot("h", "main", null, null, 1, false, emptyList())
-        storage.update(mapOf("/a" to dirty), 1234L)
+        storage.update(mapOf("/a" to dirty), 1234L, emptySet())
 
         val element = XmlSerializer.serialize(storage.state)
         val restored = XmlSerializer.deserialize(element, DirtySinceStorage.Saved::class.java)

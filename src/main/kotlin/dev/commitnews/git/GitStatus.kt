@@ -6,20 +6,24 @@ package dev.commitnews.git
  * @property head 현재 커밋. 첫 커밋 전이면 null.
  * @property branch 현재 브랜치. 브랜치 위에 있지 않으면 null.
  * @property ahead 업스트림보다 앞선 커밋 수. 업스트림이 없거나 사라졌으면 null.
+ * @property tracked Git이 이미 알고 있는 파일 중 바뀐 것의 경로.
+ * @property untracked 새 파일의 경로.
  */
 data class GitStatus(
     val head: String?,
     val branch: String?,
     val ahead: Int?,
-    val hasTrackedChanges: Boolean,
+    val tracked: List<String>,
     val untracked: List<String>,
 ) {
+    val hasTrackedChanges: Boolean get() = tracked.isNotEmpty()
+
     companion object {
         fun parse(output: String): GitStatus {
             var head: String? = null
             var branch: String? = null
             var ahead: Int? = null
-            var hasTrackedChanges = false
+            val tracked = mutableListOf<String>()
             val untracked = mutableListOf<String>()
 
             val records = output.split('\u0000').iterator()
@@ -31,9 +35,11 @@ data class GitStatus(
                     record.startsWith("# branch.head ") -> branch = value.takeIf { it != "(detached)" }
                     record.startsWith("# branch.ab ") ->
                         ahead = record.removePrefix("# branch.ab +").substringBefore(' ').toIntOrNull()
-                    record.startsWith("1 ") || record.startsWith("u ") -> hasTrackedChanges = true
+                    // 경로는 항상 마지막 칸이고 공백이 들어 있을 수 있어 앞 칸 수로 자른다.
+                    record.startsWith("1 ") -> tracked += record.split(' ', limit = 9).last()
+                    record.startsWith("u ") -> tracked += record.split(' ', limit = 11).last()
                     record.startsWith("2 ") -> {
-                        hasTrackedChanges = true
+                        tracked += record.split(' ', limit = 10).last()
                         // 이름이 바뀐 파일은 다음 칸에 원래 경로가 따로 온다.
                         if (records.hasNext()) records.next()
                     }
@@ -41,7 +47,7 @@ data class GitStatus(
                     record.startsWith("? ") && !record.endsWith("/") -> untracked += record.removePrefix("? ")
                 }
             }
-            return GitStatus(head, branch, ahead, hasTrackedChanges, untracked)
+            return GitStatus(head, branch, ahead, tracked, untracked)
         }
     }
 }

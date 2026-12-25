@@ -15,7 +15,7 @@ class GitStatusTest {
             "# branch.oid abc123", "# branch.head main", "# branch.upstream origin/main", "# branch.ab +3 -12",
         )
 
-        assertEquals(GitStatus("abc123", "main", 3, hasTrackedChanges = false, untracked = emptyList()), status)
+        assertEquals(GitStatus("abc123", "main", 3, tracked = emptyList(), untracked = emptyList()), status)
     }
 
     @Test
@@ -38,8 +38,18 @@ class GitStatusTest {
     fun `이름이 바뀐 파일의 원래 경로를 다른 항목으로 착각하지 않는다`() {
         val status = parse("2 R. N... 100644 100644 100644 aaa bbb R100 new.txt", "? old.txt", "? real.txt")
 
-        assertTrue(status.hasTrackedChanges)
+        assertEquals(listOf("new.txt"), status.tracked)
         assertEquals(listOf("real.txt"), status.untracked)
+    }
+
+    @Test
+    fun `바뀐 파일과 충돌한 파일의 경로를 공백까지 읽는다`() {
+        val status = parse(
+            "1 .M N... 100644 100644 100644 aaa bbb 바뀐 파일.txt",
+            "u UU N... 100644 100644 100644 100644 aaa bbb ccc 충돌 파일.txt",
+        )
+
+        assertEquals(listOf("바뀐 파일.txt", "충돌 파일.txt"), status.tracked)
     }
 
     @Test

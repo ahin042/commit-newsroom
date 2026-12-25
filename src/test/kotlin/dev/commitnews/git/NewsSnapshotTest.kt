@@ -10,9 +10,9 @@ class NewsSnapshotTest {
     private val hour = 3_600_000L
     private val start = 1_000 * hour
 
-    private fun repo(lines: Int = 0, commits: Int? = null, clean: Boolean = lines == 0, lastCommit: Long = 0) = RepoSnapshot(
+    private fun repo(lines: Int = 0, commits: Int? = null, clean: Boolean = lines == 0, lastCommit: Long = 0, oldestChange: Long? = null) = RepoSnapshot(
         head = "h", branch = "main", upstream = null, commits = commits, lines = lines, clean = clean,
-        reflog = listOf(ReflogEntry("h", lastCommit, "commit")),
+        reflog = listOf(ReflogEntry("h", lastCommit, "commit")), oldestChange = oldestChange,
     )
 
     @Test
@@ -68,6 +68,22 @@ class NewsSnapshotTest {
         assertEquals(mapOf("a" to start), first)
         assertEquals(first, update(first, repo(lines = 9), start + hour))
         assertEquals(emptyMap<String, Long>(), update(first, repo(), start + hour))
+    }
+
+    @Test
+    fun `지켜보지 않은 동안 모두 커밋했으면 남은 변경부터 다시 센다`() {
+        fun resume(repo: RepoSnapshot, firstSeen: Set<String> = setOf("a")) =
+            NewsSnapshot.updateDirtySince(mapOf("a" to start), mapOf("a" to repo), start + 5 * hour, firstSeen)["a"]
+        val committed = start + 2 * hour
+
+        assertEquals(start + 3 * hour, resume(repo(lines = 1, lastCommit = committed, oldestChange = start + 3 * hour)))
+        assertEquals("지운 파일뿐이면 지금부터", start + 5 * hour, resume(repo(lines = 1, lastCommit = committed)))
+        assertEquals("일부만 커밋", start, resume(repo(lines = 1, lastCommit = committed, oldestChange = start + hour)))
+        assertEquals("커밋 없음", start, resume(repo(lines = 1, lastCommit = start - hour, oldestChange = start + 3 * hour)))
+        assertEquals(
+            "지켜보는 중", start,
+            resume(repo(lines = 1, lastCommit = committed, oldestChange = start + 3 * hour), firstSeen = emptySet()),
+        )
     }
 
     @Test
