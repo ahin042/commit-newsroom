@@ -4,31 +4,37 @@
 
 ## 1. 서명 열쇠 만들기 (한 번만)
 
-서명하지 않은 플러그인은 설치할 때 경고가 뜰 수 있습니다. 열쇠는 저장소 밖에 둡니다. 비밀번호를 물으면 직접 정해 입력하고 잘 보관하세요.
+서명하지 않은 플러그인은 설치할 때 경고가 뜰 수 있습니다. 열쇠는 저장소 밖에 둡니다.
 
-```bash
-mkdir -p ~/.commit-newsroom-signing && chmod 700 ~/.commit-newsroom-signing
-```
-
-```bash
-/usr/bin/openssl genpkey -aes-256-cbc -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out ~/.commit-newsroom-signing/private.pem
-```
-
-```bash
-/usr/bin/openssl req -key ~/.commit-newsroom-signing/private.pem -new -x509 -days 3650 -subj "/CN=Commit Newsroom" -out ~/.commit-newsroom-signing/chain.crt
-```
-
-## 2. 올릴 파일 만들기
-
-서명할 때 열쇠 비밀번호가 필요합니다. 첫 줄을 실행하면 화면에 보이지 않게 입력받습니다(zsh 기준).
+비밀번호를 정해 비밀번호 관리 앱에 먼저 저장하고, 아래 첫 줄을 실행한 뒤 붙여넣고 Enter를 누릅니다. 화면에는 보이지 않습니다(zsh 기준). 나머지 명령도 같은 터미널 창에서 실행해야 합니다.
 
 ```bash
 read -rs "PRIVATE_KEY_PASSWORD?열쇠 비밀번호: " && export PRIVATE_KEY_PASSWORD
 ```
 
 ```bash
-./gradlew clean signPlugin -PcommitNewsroomSigningDir=$HOME/.commit-newsroom-signing
+mkdir -p ~/.commit-newsroom-signing && chmod 700 ~/.commit-newsroom-signing
 ```
+
+```bash
+/usr/bin/openssl genpkey -aes-256-cbc -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -pass env:PRIVATE_KEY_PASSWORD -out ~/.commit-newsroom-signing/private.pem
+```
+
+```bash
+/usr/bin/openssl req -key ~/.commit-newsroom-signing/private.pem -passin env:PRIVATE_KEY_PASSWORD -new -x509 -days 3650 -subj "/CN=Commit Newsroom" -out ~/.commit-newsroom-signing/chain.crt
+```
+
+이미 쓰고 있는 열쇠가 있으면 다시 만들지 마세요. 위 명령은 기존 열쇠를 덮어씁니다.
+
+## 2. 올릴 파일 만들기
+
+터미널을 새로 열었다면 1번의 첫 줄로 비밀번호를 다시 입력한 뒤 실행합니다.
+
+```bash
+./gradlew clean signPlugin -PcommitNewsroomSigningDir=$HOME/.commit-newsroom-signing && ls build/distributions/*-signed.zip
+```
+
+열쇠 파일이 비어 있으면 `BUILD SUCCESSFUL`이 나와도 서명은 건너뛰어집니다. 마지막 줄에 `-signed.zip` 이름이 보이는지 꼭 확인하세요.
 
 `build/distributions`에 생긴 `-signed.zip` 파일을 올립니다.
 
