@@ -52,7 +52,7 @@ mkdir -p ~/.commit-newsroom-signing && chmod 700 ~/.commit-newsroom-signing
 
 제작자 정보에는 실제로 연결되는 웹사이트와 메일 주소가 필요합니다. 유럽 소비자법에 따른 판매자(trader) 여부도 직접 골라야 합니다.
 
-올린 뒤 플러그인 페이지의 **Media**에 `docs/marketplace`의 그림 세 장을 넣습니다. JetBrains가 직접 심사하며, 근무일로 3~4일이 지나도 소식이 없으면 marketplace@jetbrains.com에 문의합니다.
+올린 뒤 플러그인 페이지의 **Media**에 `docs/marketplace`의 그림 네 장을 번호 순서로 넣습니다. JetBrains가 직접 심사하며, 근무일로 3~4일이 지나도 소식이 없으면 marketplace@jetbrains.com에 문의합니다.
 
 ## 4. 다음 버전 올리기
 
