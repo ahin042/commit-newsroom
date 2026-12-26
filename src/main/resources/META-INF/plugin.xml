@@ -16,14 +16,13 @@
     <p><a href="https://github.com/ahin042/commit-newsroom">Source code</a> | <a href="https://github.com/ahin042/commit-newsroom/issues">Report an issue</a></p>
     <br/>
     <p>커밋을 미루면 상태바에서 속보가 나옵니다. 커밋 안 한 줄 수, 변경이 생긴 뒤 지난 시간, 푸시 안 한 커밋 수를 뉴스 자막으로 알려줍니다. 파일과 Git 상태는 읽기만 하고, 어떤 정보도 모으거나 보내지 않습니다.</p>
+    <p><b>한국어로 바꾸는 법</b>: IDE가 한국어면 처음부터 한국어 뉴스가 나옵니다. 아니면 <b>Settings | Tools | Commit Newsroom</b>의 <b>Headline language</b>에서 <b>한국어</b>를 고르세요.</p>
     ]]></description>
 
     <change-notes><![CDATA[
-    <p>First release.</p>
     <ul>
-      <li>News ticker in the status bar with four alert levels</li>
-      <li>Breaking news for commits, pushes and level changes</li>
-      <li>Headlines, menus and settings in English and Korean</li>
+      <li>Switch the headline language by typing just <code>korea</code> or <code>english</code> in a terminal, after a one-time setup described in the <a href="https://github.com/ahin042/commit-newsroom#readme">README</a></li>
+      <li>Added Korean instructions for switching headlines to Korean</li>
     </ul>
     ]]></change-notes>
 
