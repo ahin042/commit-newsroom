@@ -30,7 +30,14 @@ IntelliJ 기반 IDE의 상태바에 커밋 상태를 뉴스 자막처럼 보여�
 
 ## 설치
 
-아직 JetBrains Marketplace에 올리지 않아서 직접 빌드해 설치합니다. JDK 21이 필요합니다.
+1. IDE에서 `Settings > Plugins`를 열고 `Marketplace` 탭을 고릅니다.
+2. `Commit Newsroom`을 검색해 `Install`을 누릅니다.
+
+[JetBrains Marketplace 페이지](https://plugins.jetbrains.com/plugin/37763-commit-newsroom)에서도 설치할 수 있습니다.
+
+### 직접 빌드하기
+
+아직 출시되지 않은 변경을 써 보려면 이 저장소에서 직접 빌드합니다. JDK 21이 필요합니다.
 
 1. 플러그인 파일을 만듭니다.
 
@@ -68,7 +75,11 @@ IntelliJ 기반 IDE의 상태바에 커밋 상태를 뉴스 자막처럼 보여�
 
 ## 언어
 
-처음에는 IDE가 한국어면 한국어로, 아니면 영어로 뉴스가 나옵니다. 메뉴와 설정 화면은 항상 IDE 언어를 따릅니다. 뉴스 언어는 설정이나 터미널에서 바꿉니다.
+처음에는 IDE가 한국어면 한국어로, 아니면 영어로 뉴스가 나옵니다. 메뉴와 설정 화면은 항상 IDE 언어를 따릅니다. 뉴스 언어만 바꾸려면 설정의 `뉴스 언어`(영어 화면에서는 `Headline language`)에서 고릅니다.
+
+### 터미널에서 바꾸기
+
+macOS와 Linux에서는 아무 터미널에서나 낱말 하나만 쳐도 바뀝니다.
 
 ```bash
 korea
@@ -80,7 +91,7 @@ english
 
 `newsroom auto`를 치면 다시 IDE 언어를 따릅니다. 플러그인이 설치된 열려 있는 IDE 모두에 1초쯤 뒤 적용됩니다.
 
-이 명령들은 macOS와 Linux에서 쓸 수 있습니다. 아래 두 줄을 한 번만 실행해 설치합니다. `~/.local/bin`이 `PATH`에 있어야 합니다.
+이 명령들은 플러그인에 들어 있지 않습니다. 아래 두 줄을 한 번만 실행해 설치합니다. `~/.local/bin`이 `PATH`에 있어야 합니다.
 
 ```bash
 mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/ahin042/commit-newsroom/main/bin/newsroom -o ~/.local/bin/newsroom && chmod +x ~/.local/bin/newsroom

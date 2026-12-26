@@ -30,7 +30,14 @@ Reaching either the line count or the time limit raises the level. The higher th
 
 ## Install
 
-The plugin isn't on JetBrains Marketplace yet, so you build it yourself. You need JDK 21.
+1. In your IDE, open `Settings > Plugins` and select the `Marketplace` tab.
+2. Search for `Commit Newsroom` and click `Install`.
+
+You can also install it from its [JetBrains Marketplace page](https://plugins.jetbrains.com/plugin/37763-commit-newsroom).
+
+### Build it yourself
+
+To try changes that aren't released yet, build the plugin from this repository. You need JDK 21.
 
 1. Build the plugin.
 
@@ -68,7 +75,11 @@ Go to `Settings > Tools > Commit Newsroom`. This is also where you bring the tic
 
 ## Language
 
-By default, headlines are in Korean if your IDE is in Korean, and in English otherwise. Menus and settings always follow the IDE. You can change the headline language in the settings or from a terminal:
+By default, headlines are in Korean if your IDE is in Korean, and in English otherwise. Menus and settings always follow the IDE. To change the headline language, choose one under `Headline language` in the settings.
+
+### Switch from a terminal
+
+On macOS and Linux, you can also switch by typing one word in any terminal:
 
 ```bash
 korea
@@ -80,7 +91,7 @@ english
 
 `newsroom auto` goes back to following the IDE. The change reaches every open IDE that has the plugin within about a second.
 
-To install the commands on macOS or Linux, run these once. `~/.local/bin` has to be on your `PATH`.
+The commands don't come with the plugin. To install them, run these once. `~/.local/bin` has to be on your `PATH`.
 
 ```bash
 mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/ahin042/commit-newsroom/main/bin/newsroom -o ~/.local/bin/newsroom && chmod +x ~/.local/bin/newsroom
