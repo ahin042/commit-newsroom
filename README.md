@@ -71,22 +71,26 @@ Go to `Settings > Tools > Commit Newsroom`. This is also where you bring the tic
 By default, headlines are in Korean if your IDE is in Korean, and in English otherwise. Menus and settings always follow the IDE. You can change the headline language in the settings or from a terminal:
 
 ```bash
-newsroom korea
+korea
 ```
 
 ```bash
-newsroom english
+english
 ```
 
 `newsroom auto` goes back to following the IDE. The change reaches every open IDE that has the plugin within about a second.
 
-To install the command on macOS or Linux, run this once in the project folder. `~/.local/bin` has to be on your `PATH`.
+To install the commands on macOS or Linux, run these once. `~/.local/bin` has to be on your `PATH`.
 
 ```bash
-mkdir -p ~/.local/bin && ln -s "$PWD/bin/newsroom" ~/.local/bin/newsroom
+mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/ahin042/commit-newsroom/main/bin/newsroom -o ~/.local/bin/newsroom && chmod +x ~/.local/bin/newsroom
 ```
 
-The command only writes one word to `~/.commit-newsroom`. The plugin reads that file and never writes to it.
+```bash
+ln -s newsroom ~/.local/bin/korea; ln -s newsroom ~/.local/bin/english
+```
+
+The commands only write one word to `~/.commit-newsroom`. The plugin reads that file and never writes to it.
 
 ## No news about pushes?
 

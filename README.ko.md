@@ -71,19 +71,23 @@ IntelliJ 기반 IDE의 상태바에 커밋 상태를 뉴스 자막처럼 보여�
 처음에는 IDE가 한국어면 한국어로, 아니면 영어로 뉴스가 나옵니다. 메뉴와 설정 화면은 항상 IDE 언어를 따릅니다. 뉴스 언어는 설정이나 터미널에서 바꿉니다.
 
 ```bash
-newsroom korea
+korea
 ```
 
 ```bash
-newsroom english
+english
 ```
 
 `newsroom auto`를 치면 다시 IDE 언어를 따릅니다. 플러그인이 설치된 열려 있는 IDE 모두에 1초쯤 뒤 적용됩니다.
 
-이 명령은 macOS와 Linux에서 쓸 수 있습니다. 프로젝트 폴더에서 한 번만 실행해 설치합니다. `~/.local/bin`이 `PATH`에 있어야 합니다.
+이 명령들은 macOS와 Linux에서 쓸 수 있습니다. 아래 두 줄을 한 번만 실행해 설치합니다. `~/.local/bin`이 `PATH`에 있어야 합니다.
 
 ```bash
-mkdir -p ~/.local/bin && ln -s "$PWD/bin/newsroom" ~/.local/bin/newsroom
+mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/ahin042/commit-newsroom/main/bin/newsroom -o ~/.local/bin/newsroom && chmod +x ~/.local/bin/newsroom
+```
+
+```bash
+ln -s newsroom ~/.local/bin/korea; ln -s newsroom ~/.local/bin/english
 ```
 
 명령은 `~/.commit-newsroom` 파일에 낱말 하나만 적습니다. 플러그인은 그 파일을 읽기만 합니다.

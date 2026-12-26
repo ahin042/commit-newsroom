@@ -5,7 +5,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * 터미널에서 `newsroom korea`를 치면 남는 파일. 읽기만 한다.
+ * 터미널에서 `korea`나 `newsroom korea`를 치면 남는 파일. 읽기만 한다.
  * IDE 여러 개가 함께 읽으므로 한 번만 쳐도 모두 바뀐다.
  */
 class LanguageCommand(private val file: Path = Path.of(System.getProperty("user.home"), ".commit-newsroom")) {

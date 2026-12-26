@@ -18,8 +18,11 @@ class LanguageCommandTest {
     private val file get() = home.root.toPath().resolve(".commit-newsroom")
     private val command get() = LanguageCommand(file)
 
-    private fun newsroom(vararg arguments: String): Int {
-        val script = Path.of("bin/newsroom").toAbsolutePath()
+    private val script = Path.of("bin/newsroom").toAbsolutePath()
+
+    private fun newsroom(vararg arguments: String) = run(script, *arguments)
+
+    private fun run(script: Path, vararg arguments: String): Int {
         assumeTrue("셸이 없는 운영체제", Files.isExecutable(Path.of("/bin/sh")))
         val process = ProcessBuilder("/bin/sh", script.toString(), *arguments).redirectErrorStream(true)
             .apply { environment()["HOME"] = home.root.path }
@@ -39,6 +42,21 @@ class LanguageCommandTest {
             assertEquals(word, language, command.read(handled = 0)?.language)
         }
         assertEquals("임시 파일을 남기지 않는다", listOf(".commit-newsroom"), home.root.list()!!.toList())
+    }
+
+    @Test
+    fun `korea나 english라는 이름으로 설치하면 그 낱말만 쳐도 된다`() {
+        assumeTrue("셸이 없는 운영체제", Files.isExecutable(Path.of("/bin/sh")))
+        val bin = home.newFolder("bin").toPath()
+        val korea = Files.createSymbolicLink(bin.resolve("korea"), script)
+        val english = Files.createSymbolicLink(bin.resolve("english"), script)
+
+        assertEquals(0, run(korea))
+        assertEquals(LanguageChoice.KOREAN, command.read(handled = 0)?.language)
+        assertEquals(0, run(english))
+        assertEquals(LanguageChoice.ENGLISH, command.read(handled = 0)?.language)
+        assertEquals("뒤에 다른 말이 붙어도 이름을 따른다", 0, run(korea, "newsroom"))
+        assertEquals(LanguageChoice.KOREAN, command.read(handled = 0)?.language)
     }
 
     @Test

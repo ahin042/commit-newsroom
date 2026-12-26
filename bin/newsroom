@@ -2,6 +2,11 @@
 # Changes the headline language of Commit Newsroom in every open IDE.
 # It only writes one word to ~/.commit-newsroom, which the plugin reads.
 
+# Installed under the name korea or english, it needs no argument.
+case "${0##*/}" in
+    korea | english) set -- "${0##*/}" ;;
+esac
+
 case "$1" in
     korea | korean | ko | kr | 한국어) language=korean message="뉴스를 한국어로 내보냅니다." ;;
     english | en | us | 영어) language=english message="Headlines are now in English." ;;
