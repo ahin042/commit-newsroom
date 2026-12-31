@@ -24,6 +24,7 @@ Reaching either the line count or the time limit raises the level. The higher th
 | Disaster | 500 | 6 hours | `[Emergency Alert]` 620 uncommitted lines approaching, commit immediately |
 
 - The line count is lines added plus lines deleted. New files count, binary files don't.
+- For new files Git doesn't track yet, only the first 1,000 in each repository and the first 1 MB of each file are counted.
 - Time runs from your first uncommitted change. It carries over IDE restarts and resets once no changes are left.
 - A level change, a commit or a push cuts in right away as breaking news.
 - With several repositories, lines and commits are added up, and time follows the oldest change.
