@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -12,6 +13,7 @@ import org.junit.rules.TemporaryFolder
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
+import java.util.concurrent.CancellationException
 
 /** 임시 폴더에 진짜 Git 저장소를 만들어 확인한다. */
 class RepoReaderTest {
@@ -67,6 +69,35 @@ class RepoReaderTest {
         assertNull(snapshot.commits)
         assertEquals(7, snapshot.lines)
         assertFalse(snapshot.clean)
+    }
+
+    @Test
+    fun `추적하지 않는 파일이 상한을 넘으면 앞의 파일만 센다`() {
+        write("committed.txt", lines(1))
+        commitAll()
+        (1..5).forEach { write("new$it.txt", lines(it)) }
+        write("committed.txt", lines(11))
+
+        val snapshot = RepoReader(root, processRunner(root), LineCounter(maxFiles = 2)).read()!!
+
+        assertEquals("추적 중인 파일의 변경은 상한과 상관없다", 10 + 1 + 2, snapshot.lines)
+        assertFalse(snapshot.clean)
+    }
+
+    @Test
+    fun `첫 커밋 전에는 스테이징한 파일을 상한보다 먼저 센다`() {
+        write("a.txt", lines(1))
+        write("z.txt", lines(7))
+        git("add", "z.txt")
+
+        assertEquals(7, RepoReader(root, processRunner(root), LineCounter(maxFiles = 1)).read()!!.lines)
+    }
+
+    @Test
+    fun `새 파일을 읽는 도중에 취소하면 값을 내지 않는다`() {
+        write("new.txt", lines(1))
+
+        assertThrows(CancellationException::class.java) { reader.read { throw CancellationException() } }
     }
 
     @Test
