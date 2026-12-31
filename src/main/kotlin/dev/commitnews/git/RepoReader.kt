@@ -50,11 +50,14 @@ sealed interface NewsEvent {
 }
 
 /** 저장소 하나의 값을 읽고, 이전 상태와 비교해 커밋과 푸시를 알아낸다. */
-class RepoReader(private val root: Path, private val git: GitRunner) {
-    private val lineCounter = LineCounter()
+class RepoReader(private val root: Path, private val git: GitRunner, private val lineCounter: LineCounter = LineCounter()) {
 
-    /** Git을 실행할 수 없으면 null. */
-    fun read(): RepoSnapshot? {
+    /**
+     * Git을 실행할 수 없으면 null.
+     *
+     * @param checkCanceled 새 파일을 읽는 도중에 부른다. 예외를 던지면 거기서 멈춘다.
+     */
+    fun read(checkCanceled: () -> Unit = {}): RepoSnapshot? {
         val output = git.run(
             GitRead.STATUS, "--porcelain=v2", "--branch", "--ahead-behind", "-z",
             "--untracked-files=all", IGNORE_SUBMODULE_CONTENT,
@@ -67,17 +70,19 @@ class RepoReader(private val root: Path, private val git: GitRunner) {
             // 첫 커밋 전에는 비교할 커밋이 없다. 스테이징한 파일은 아래에서 직접 센다.
             else -> 0
         }
-        val newFiles = if (status.head == null) status.untracked + status.tracked else status.untracked
+        // 상한에 걸려도 직접 스테이징한 파일은 빠지지 않도록 앞에 둔다.
+        val newFiles = if (status.head == null) status.tracked + status.untracked else status.untracked
 
         return RepoSnapshot(
             head = status.head,
             branch = status.branch,
             upstream = if (status.ahead == null) null else revision("@{upstream}"),
             commits = status.ahead,
-            lines = trackedLines + lineCounter.count(newFiles.mapNotNull(::resolve)),
+            lines = trackedLines + lineCounter.count(newFiles.mapNotNull(::resolve), checkCanceled),
             clean = !status.hasTrackedChanges && status.untracked.isEmpty(),
             reflog = if (status.head == null) emptyList() else readReflog(),
-            oldestChange = (status.tracked + status.untracked).mapNotNull(::resolve).mapNotNull(::modifiedTime).minOrNull(),
+            oldestChange = (status.tracked + status.untracked.take(lineCounter.maxFiles))
+                .mapNotNull(::resolve).mapNotNull(::modifiedTime).minOrNull(),
         )
     }
 
