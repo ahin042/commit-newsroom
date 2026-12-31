@@ -83,9 +83,10 @@ class GitNewsService(private val project: Project, scope: CoroutineScope) {
                 val repositories = trustedRepositories()
                 readers = repositories.associate { it.root.path to (readers[it.root.path] ?: readerFor(it)) }
                 val after = buildMap {
+                    val context = currentCoroutineContext()
                     for ((path, reader) in readers) {
-                        currentCoroutineContext().ensureActive()
-                        reader.read()?.let { put(path, it) }
+                        context.ensureActive()
+                        reader.read { context.ensureActive() }?.let { put(path, it) }
                     }
                 }
                 val events = after.flatMap { (path, snapshot) ->
